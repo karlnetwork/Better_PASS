@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <rect width="96" height="96" rx="24" fill="#ffffff"/>
+  <rect x="1" y="1" width="94" height="94" rx="23" fill="none" stroke="#0f1f33" stroke-opacity=".08" stroke-width="2"/>
+  <!-- La boucle du favicon PASS, avec ses couleurs d'origine -->
+  <g transform="translate(0 -2)">
+    <path d="M57 67H39a12 12 0 0 1-12-12V37a12 12 0 0 1 12-12h18a12 12 0 0 1 12 12v37" fill="none" stroke="#9f2064" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="42" cy="40" r="6.5" fill="#5d2f90"/>
+  </g>
+</svg>

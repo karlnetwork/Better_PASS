@@ -1,0 +1,7 @@
+
+/* Chrome : pas de DOMParser dans le service worker, la lecture se fait dans un document hors écran. */
+async function bpParse(html) {
+  if (typeof DOMParser !== "undefined") return B.readPage(new DOMParser().parseFromString(html, "text/html"));
+  if (!(await chrome.offscreen.hasDocument())) await chrome.offscreen.createDocument({ url: "offscreen.html", reasons: ["DOM_PARSER"], justification: "Lire les pages d'agenda PASS" }).catch(() => {});
+  return chrome.runtime.sendMessage({ type: "bp-parse", html });
+}
