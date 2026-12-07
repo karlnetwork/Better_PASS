@@ -16,7 +16,6 @@
 - **Mes résultats** : grades, crédits ECTS et UE validées depuis le tableau de bord IMT Atlantique.
 - **Récap e-mail** du dimanche via ton propre script Google (optionnel).
 - **Recherche ⌘K** dans tout PASS et connexion SSO express.
-- Une question à l'installation : FIP ou FISE ? Choisis bien. 🙃
 
 | | |
 |---|---|
