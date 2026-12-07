@@ -24,7 +24,7 @@
 
 ## Installation
 
-- **Firefox** : depuis addons.mozilla.org (lien à venir).
+- **Firefox** : [https://addons.mozilla.org/en-US/firefox/addon/better-pass/](https://addons.mozilla.org/en-US/firefox/addon/better-pass/)
 - **Chrome** : depuis le Chrome Web Store (lien à venir).
 
 ### Depuis les sources
