@@ -1,0 +1,94 @@
+/* Better PASS — styles des pages de l'extension (popup, réglages) */
+@font-face { font-family: "BP Sans"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "BP Mono"; src: url("fonts/geistmono.woff2") format("woff2"); font-weight: 100 900; }
+
+:root {
+  --bg: #ffffff; --surface: #fff; --surface-2: #f4f4f5; --surface-3: #e4e4e7;
+  --border: #e4e4e7; --border-strong: #d4d4d8;
+  --text: #11181c; --text-2: #3f3f46; --muted: #71717a; --subtle: #a1a1aa;
+  --ink: #11181c; --ink-text: #fff;
+  --accent: #1ea4d8; --accent-strong: #0a78b0; --accent-soft: rgb(10 120 176 / .14); --accent-text: #0a6c9f;
+  --danger: #f31260; --ok: #12a150;
+  --font: "BP Sans", "Inter", system-ui, sans-serif; --serif: "BP Sans", "Inter", system-ui, sans-serif; --mono: "BP Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --shadow-sm: 0 0 5px rgb(0 0 0 / .02), 0 2px 10px rgb(0 0 0 / .06), 0 0 1px rgb(0 0 0 / .3);
+  --shadow-md: 0 0 15px rgb(0 0 0 / .03), 0 2px 30px rgb(0 0 0 / .08), 0 0 1px rgb(0 0 0 / .3);
+  color-scheme: light;
+}
+:root.dark {
+  --bg: #000; --surface: #18181b; --surface-2: #27272a; --surface-3: #3f3f46;
+  --border: #27272a; --border-strong: #3f3f46;
+  --text: #ecedee; --text-2: #d4d4d8; --muted: #a1a1aa; --subtle: #71717a;
+  --ink: #ecedee; --ink-text: #000;
+  --accent: #45bde6; --accent-strong: #1ea4d8; --accent-soft: rgb(30 164 216 / .2); --accent-text: #6ccdf0;
+  color-scheme: dark;
+}
+::view-transition-new(root) { animation: reveal .6s cubic-bezier(.65, 0, .35, 1) both; }
+::view-transition-old(root) { animation: none; }
+@keyframes reveal { from { clip-path: circle(0 at var(--vt-x, 100%) 0); } to { clip-path: circle(160vmax at var(--vt-x, 100%) 0); } }
+
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); letter-spacing: -.003em; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; margin: 0; }
+.mono { font-family: var(--mono); font-feature-settings: "tnum"; }
+a { color: var(--accent-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.btn {
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 34px; padding: 0 14px; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+  font: 500 13.5px var(--font); box-shadow: var(--shadow-sm);
+  transition: background .12s, border-color .12s, transform .12s var(--ease), opacity .12s;
+}
+.btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.primary { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
+.btn.primary:hover { opacity: .88; }
+.btn.accent { background: var(--accent-strong); color: #fff; border-color: var(--accent-strong); }
+.btn.accent:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text); }
+.btn.icon { width: 34px; padding: 0; }
+.btn svg { width: 16px; height: 16px; }
+
+.sw { position: relative; flex: none; width: 34px; height: 20px; }
+.sw input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.sw i { position: absolute; inset: 0; border-radius: 99px; background: var(--border-strong); transition: background .2s; }
+.sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .3s var(--ease); }
+.sw input:checked + i { background: var(--accent-strong); }
+.sw input:checked + i::after { transform: translateX(14px); }
+.sw input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+input[type="text"], input[type="url"], select {
+  height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: 13.5px var(--font); outline: none; transition: border-color .15s, box-shadow .15s;
+}
+input[type="text"]:focus, input[type="url"]:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+kbd { display: inline-flex; align-items: center; height: 19px; padding: 0 5px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font: 500 11px var(--font); }
+
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes ping { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ===== Couche HeroUI — pages de l'extension ===== */
+h1, h2, h3 { font-weight: 700; letter-spacing: -.025em; }
+.btn { height: 36px; border: 0; border-radius: 12px; background: var(--surface-2); box-shadow: none; font-weight: 500; }
+.btn:hover { background: var(--surface-3); }
+.btn.primary, .btn.accent { background: var(--accent-strong); color: #fff; box-shadow: 0 10px 22px -10px color-mix(in oklab, var(--accent-strong) 80%, transparent); }
+.btn.primary:hover, .btn.accent:hover { opacity: .9; background: var(--accent-strong); filter: none; }
+.btn.ghost { background: transparent; }
+.btn.ghost:hover { background: var(--surface-2); }
+.sw { width: 44px; height: 24px; }
+.sw i { background: var(--surface-3); }
+.sw i::after { top: 2px; left: 2px; width: 20px; height: 20px; box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
+.sw input:checked + i::after { transform: translateX(20px); }
+.sw input:active + i::after { width: 24px; }
+.sw input:checked:active + i::after { transform: translateX(16px); }
+input[type="text"], input[type="url"], select { border: 0; border-radius: 12px; background: var(--surface-2); height: 40px; }
+input[type="text"]:hover, input[type="url"]:hover, select:hover { background: var(--surface-3); }
+input[type="text"]:focus, input[type="url"]:focus, select:focus { background: var(--surface-2); box-shadow: 0 0 0 2px var(--accent-strong); }
+kbd { border: 0; background: var(--surface-3); border-radius: 6px; }

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Better PASS · Plan du campus</title>
+<link rel="stylesheet" href="ui.css">
+<script src="uitheme.js"></script>
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  main { position: fixed; inset: 0; background: color-mix(in oklab, var(--accent) 6%, var(--bg)); }
+  main::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(color-mix(in oklab, var(--text) 9%, transparent) 1px, transparent 1.2px); background-size: 22px 22px; opacity: .6; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+  #map.grab { cursor: grabbing; }
+
+  .sh { fill: color-mix(in oklab, var(--text) 9%, transparent); }
+  .b { fill: var(--surface-3); stroke: var(--border-strong); stroke-width: calc(var(--k, 1) * 1px); transition: fill .25s; }
+  .b.ref { fill: color-mix(in oklab, var(--text) 8%, var(--surface)); cursor: pointer; }
+  .b.ref:hover { fill: color-mix(in oklab, var(--accent) 28%, var(--surface)); }
+  .b.day { fill: color-mix(in oklab, var(--accent) 16%, var(--surface)); }
+  .b.inme { fill: color-mix(in oklab, var(--ok) 22%, var(--surface)); stroke: color-mix(in oklab, var(--ok) 60%, var(--border-strong)); }
+  .b.hit { fill: var(--accent); stroke: var(--accent-strong); stroke-width: calc(var(--k, 1) * 2.5px); }
+  .lbl { font: 600 calc(var(--k, 1) * 12px) var(--font); fill: var(--muted); text-anchor: middle; dominant-baseline: middle; pointer-events: none; paint-order: stroke; stroke: color-mix(in oklab, var(--accent) 6%, var(--bg)); stroke-width: calc(var(--k, 1) * 4px); }
+  .lbl.hit { fill: var(--text); font-size: calc(var(--k, 1) * 15px); }
+
+  .route { fill: none; stroke: var(--accent-strong); stroke-width: calc(var(--k, 1) * 3px); stroke-linecap: round; stroke-dasharray: calc(var(--k, 1) * 1px) calc(var(--k, 1) * 8px); animation: march 1s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: calc(var(--k, 1) * -9px); } }
+  .acc { fill: color-mix(in oklab, #2f7bf6 14%, transparent); stroke: color-mix(in oklab, #2f7bf6 45%, transparent); stroke-width: calc(var(--k, 1) * 1px); }
+  .me .halo { fill: #2f7bf6; opacity: .25; transform-box: fill-box; transform-origin: center; animation: halo 2.4s var(--ease) infinite; }
+  .me .dot { fill: #2f7bf6; stroke: #fff; stroke-width: 3; }
+  .me .cone { fill: #2f7bf6; opacity: .28; }
+  @keyframes halo { from { transform: scale(.7); opacity: .45; } to { transform: scale(2.6); opacity: 0; } }
+  .pin .ring { fill: none; stroke: var(--accent); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: ring 2s var(--ease) infinite; }
+  .pin .head { fill: var(--accent-strong); stroke: #fff; stroke-width: 2.5; }
+  .pin .hole { fill: #fff; }
+  @keyframes ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+  .dp { cursor: pointer; }
+  .dp circle { fill: var(--c); stroke: #fff; stroke-width: 2.5; }
+  .dp text { font: 700 11px var(--font); fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .dp.live circle { stroke: var(--c); stroke-width: 0; filter: drop-shadow(0 0 6px var(--c)); }
+  .dp.past { opacity: .45; }
+
+  .panel {
+    position: absolute; z-index: 2; top: 16px; left: 16px; bottom: 16px; width: 384px; display: flex; flex-direction: column; min-height: 0;
+    border-radius: 22px; background: color-mix(in oklab, var(--surface) 86%, transparent); backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow: var(--shadow-md), 0 24px 60px -30px rgb(0 0 0 / .35); animation: slide .6s var(--ease) both; overflow: hidden;
+  }
+  @keyframes slide { from { opacity: 0; transform: translateX(-14px); } }
+  .head { padding: 20px 20px 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .brand img { width: 30px; height: 30px; border-radius: 9px; box-shadow: var(--shadow-sm); }
+  .brand h1 { font-size: 21px; line-height: 1.1; }
+  .brand small { display: block; font-size: 12px; color: var(--muted); }
+  .search { position: relative; display: block; }
+  .search input { width: 100%; height: 44px; padding: 0 40px 0 40px; font-size: 15px; border-radius: 14px; }
+  .search > svg { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; color: var(--subtle); pointer-events: none; }
+  .search kbd { position: absolute; right: 10px; top: 12px; }
+  .search .x { position: absolute; right: 6px; top: 6px; width: 32px; height: 32px; display: none; }
+  .search.has .x { display: inline-flex; }
+  .search.has kbd { display: none; }
+
+  .scroll { flex: 1; overflow: auto; padding: 0 12px 16px; overscroll-behavior: contain; }
+  .card { margin: 4px 8px 10px; padding: 14px 16px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); animation: in .35s var(--ease) both; }
+  .card[hidden] { display: none; }
+  .card .k { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .card .k i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--accent)); flex: none; }
+  .card h2 { font-size: 21px; line-height: 1.2; margin-top: 4px; }
+  .card p { margin: 4px 0 0; font-size: 13px; color: var(--text-2); }
+  .card .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .card .acts .btn { height: 34px; font-size: 13px; }
+  .stats { display: flex; gap: 8px; margin-top: 12px; }
+  .stat { flex: 1; padding: 9px 11px; border-radius: 12px; background: var(--surface-2); }
+  .stat b { display: block; font: 700 19px/1.1 var(--font); letter-spacing: -.02em; }
+  .stat b small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+  .stat span { font-size: 11.5px; color: var(--muted); }
+  .stat.go { background: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
+  .stat.late { background: color-mix(in oklab, var(--danger) 12%, var(--surface)); }
+  .stat.late b { color: var(--danger); }
+  #res { background: linear-gradient(140deg, color-mix(in oklab, var(--accent) 16%, var(--surface)), var(--surface) 70%); }
+
+  #me { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  #me .ic { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in oklab, #2f7bf6 14%, var(--surface)); color: #2f7bf6; }
+  #me .ic svg { width: 19px; height: 19px; }
+  #me .t { flex: 1; min-width: 0; }
+  #me .t b { display: block; font-size: 13.5px; font-weight: 600; }
+  #me .t span { display: block; font-size: 12px; color: var(--muted); }
+  #me.err .ic { background: color-mix(in oklab, var(--danger) 12%, var(--surface)); color: var(--danger); }
+  #me.on .ic { animation: pulse 2.4s var(--ease) infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px color-mix(in oklab, #2f7bf6 12%, transparent); } }
+
+  .group { display: flex; justify-content: space-between; margin: 16px 10px 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border-radius: 12px; cursor: pointer; transition: background .12s; }
+  .item:hover, .item.sel { background: color-mix(in oklab, var(--text) 6%, transparent); }
+  .item:focus-visible { outline: 2px solid var(--accent); }
+  .item .code { flex: none; min-width: 46px; height: 28px; padding: 0 6px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); font: 600 12px var(--mono); color: var(--text-2); }
+  .item.sel .code { background: var(--accent-strong); color: #fff; }
+  .item .t { min-width: 0; flex: 1; }
+  .item .t div { font-size: 14px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .t small { color: var(--muted); font-size: 12px; }
+  .item .w { flex: none; font: 500 11.5px var(--mono); color: var(--muted); }
+  .item.day .code { background: color-mix(in oklab, var(--c) 18%, var(--surface)); color: color-mix(in oklab, var(--c) 70%, var(--text)); }
+  .item.day.past { opacity: .5; }
+  .item.day.live .t small { color: var(--ok); font-weight: 600; }
+  .empty { margin: 6px 10px; font-size: 13px; color: var(--muted); }
+  .foot { padding: 10px 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--subtle); }
+
+  .ctl { position: absolute; z-index: 2; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .ctl .grp { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: color-mix(in oklab, var(--surface) 88%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-md); }
+  .ctl .btn { width: 42px; height: 42px; padding: 0; border-radius: 0; background: transparent; font-size: 18px; color: var(--text-2); }
+  .ctl .btn:hover { background: var(--surface-2); }
+  .ctl .btn svg { width: 19px; height: 19px; }
+  .ctl #loc { border-radius: 14px; background: color-mix(in oklab, var(--surface) 88%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-md); }
+  .ctl #loc.on { color: #2f7bf6; }
+  .ctl #loc.follow { background: #2f7bf6; color: #fff; }
+  .scale { position: absolute; z-index: 1; right: 76px; bottom: 22px; font: 500 11px var(--font); color: var(--muted); text-align: center; pointer-events: none; }
+  .scale i { display: block; height: 6px; margin-top: 2px; border: 2px solid var(--muted); border-top: 0; border-radius: 0 0 2px 2px; }
+  .north { position: absolute; z-index: 1; right: 16px; top: 16px; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in oklab, var(--surface) 88%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-md); font: 700 11px var(--font); color: var(--muted); }
+  .north svg { width: 16px; height: 16px; margin-bottom: -6px; color: var(--danger); }
+  .toast { position: absolute; z-index: 3; left: 50%; top: 18px; transform: translateX(-50%); padding: 9px 14px; border-radius: 12px; background: var(--ink); color: var(--ink-text); font-size: 13px; box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .toast.on { opacity: 1; }
+
+  @media (max-width: 760px) {
+    .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; border-radius: 20px; }
+    .ctl { top: 12px; bottom: auto; right: 12px; }
+    .north, .scale { display: none; }
+    .search kbd { display: none; }
+  }
+</style>
+</head>
+<body>
+  <main>
+    <svg id="map" role="img" aria-label="Plan du campus de Brest"><g id="base"></g><g id="dyn"></g></svg>
+    <div class="north" title="Le nord est en haut"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 18 20l-6-4-6 4Z"/></svg>N</div>
+    <div class="scale" id="scale"></div>
+    <div class="ctl">
+      <button class="btn" id="loc" title="Me localiser (L)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
+      <div class="grp"><button class="btn" id="zin" title="Zoomer (+)">+</button><button class="btn" id="zout" title="Dézoomer (−)">−</button><button class="btn" id="zall" title="Tout le campus (0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </main>
+  <aside class="panel">
+    <div class="head">
+      <div class="brand"><img src="icons/icon.svg" alt=""><div><h1>Plan du campus</h1><small>IMT Atlantique · Brest</small></div></div>
+      <label class="search" id="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="q" placeholder="Salle, bâtiment ou service" autocomplete="off" spellcheck="false" autofocus><kbd>/</kbd><button class="btn ghost icon x" id="clear" title="Effacer (Échap)" type="button">✕</button></label>
+    </div>
+    <div class="scroll">
+      <div class="card" id="res" hidden></div>
+      <div class="card" id="me"></div>
+      <div id="list"></div>
+    </div>
+    <div class="foot">Bâtiments © contributeurs OpenStreetMap · services d'après le plan de rentrée. Ta position reste sur ton ordinateur.</div>
+  </aside>
+<script src="parse.js"></script>
+<script src="campus.js"></script>
+</body>
+</html>

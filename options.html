@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Better PASS · Réglages</title>
+<link rel="stylesheet" href="ui.css">
+<script src="uitheme.js"></script>
+<style>
+  body { min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
+  .hero { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; animation: in .7s var(--ease) both; }
+  .hero img { width: 48px; height: 48px; border-radius: 13px; box-shadow: var(--shadow-md); }
+  .hero h1 { font-size: 44px; line-height: 1.08; }
+  .hero h1 em { font-style: normal; background: linear-gradient(120deg, var(--accent-strong), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { margin: 0; font-size: 16px; color: var(--muted); max-width: 560px; }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 8px 0 48px; }
+  .feat { padding: 18px; border-radius: 14px; background: var(--surface); border: 0; box-shadow: var(--shadow-md); animation: in .6s var(--ease) both; }
+  .feat:nth-child(2) { animation-delay: .06s; } .feat:nth-child(3) { animation-delay: .12s; } .feat:nth-child(4) { animation-delay: .18s; } .feat:nth-child(5) { animation-delay: .24s; } .feat:nth-child(6) { animation-delay: .3s; }
+  a.feat { color: inherit; transition: transform .2s var(--ease), box-shadow .2s; } a.feat:hover { text-decoration: none; transform: translateY(-2px); }
+  .feat svg { width: 22px; height: 22px; color: var(--accent-strong); }
+  .feat h3 { font-size: 17px; margin: 10px 0 4px; }
+  .feat p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  nav.toc { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; padding: 10px 0; margin-bottom: 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); }
+  nav.toc a { padding: 6px 12px; border-radius: 8px; color: var(--muted); font-size: 13px; font-weight: 500; }
+  nav.toc a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+
+  section { margin-top: 36px; scroll-margin-top: 60px; }
+  section > h2 { font-size: 26px; margin-bottom: 4px; }
+  section > p.lead { margin: 0 0 16px; color: var(--muted); }
+  .card { background: var(--surface); border: 0; border-radius: 14px; box-shadow: var(--shadow-md); overflow: hidden; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-top: 1px solid var(--border); }
+  .row:first-child { border-top: 0; }
+  .row .t div { font-weight: 550; }
+  .row .t small { display: block; color: var(--muted); font-size: 12.5px; }
+
+  .steps { counter-reset: s; padding: 6px 18px 18px; }
+  .step { position: relative; padding: 14px 0 0 40px; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); font: 600 12.5px var(--font); }
+  .step b { font-weight: 600; }
+  .step p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; }
+  pre { position: relative; margin: 10px 0 0; padding: 14px 16px; border-radius: 10px; background: #0f1f33; color: #dbe7f1; font: 12.5px/1.55 var(--mono); overflow: auto; }
+  pre .btn { position: absolute; top: 8px; right: 8px; height: 28px; font-size: 12px; background: rgb(255 255 255 / .08); color: #fff; border-color: rgb(255 255 255 / .12); box-shadow: none; }
+  .url { display: flex; gap: 8px; margin-top: 10px; }
+  .url input { flex: 1; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .status { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 18px; }
+  .status.ok { color: var(--ok); }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; padding: 16px 18px; font-size: 13.5px; }
+  .keys span { color: var(--muted); }
+  .privacy { margin-top: 40px; padding: 18px; border-radius: 14px; background: var(--surface-2); font-size: 13px; color: var(--muted); }
+  .privacy b { color: var(--text-2); }
+  @media (max-width: 680px) { .features { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero" id="bienvenue">
+    <img src="icons/icon.svg" alt="">
+    <h1>PASS, <em>en mieux.</em></h1>
+    <p>Better PASS transforme pass.imt-atlantique.fr : agenda instantané, cours en cours en un coup d'œil, alertes quand ton planning change. Tout se passe dans ton navigateur.</p>
+  </div>
+
+  <div class="features">
+    <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><h3>Un vrai agenda</h3><p>Navigation instantanée, couleurs par matière, export vers ton calendrier.</p></div>
+    <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><h3>Jamais pris de court</h3><p>Rappel avant chaque cours, alerte si une salle ou un horaire change.</p></div>
+    <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg><h3>Ta semaine par e-mail</h3><p>Chaque dimanche soir, un récap soigné de la semaine qui arrive.</p></div>
+    <a class="feat" href="campus.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><h3>Tu es ici</h3><p>Ta position sur le plan, le trajet et l'heure à laquelle partir pour ta prochaine salle.</p></a>
+    <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M15.5 14.2A5 5 0 0 1 21.5 19"/></svg><h3>Cours entre amis</h3><p>Ajoute tes amis depuis un cours : leurs initiales apparaissent sur vos cours communs.</p></div>
+    <a class="feat" href="results.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Tes résultats</h3><p>Grades, crédits ECTS et alerte dès qu'une note tombe.</p></a>
+  </div>
+
+  <nav class="toc"><a href="#notifs">Notifications</a><a href="#email">Récap e-mail</a><a href="#apparence">Apparence</a><a href="#raccourcis">Raccourcis</a></nav>
+
+  <section id="notifs">
+    <h2>Notifications</h2>
+    <p class="lead">Better PASS relit ton agenda toutes les 10 minutes quand un onglet PASS est ouvert, et toutes les 30 minutes sinon. Les rappels partent dans tous les cas avec le dernier agenda connu.</p>
+    <div class="card">
+      <label class="row"><span class="t"><div>Synchro sans onglet PASS</div><small>Si aucun onglet PASS n'est ouvert, Better PASS en ouvre un discret quelques secondes, au plus toutes les 30 min entre 7 h et 21 h.</small></span><span class="sw"><input type="checkbox" data-k="bgSync"><i></i></span></label>
+      <label class="row"><span class="t"><div>Alerte quand l'agenda change</div><small>Cours ajouté, annulé, déplacé ou changement de salle.</small></span><span class="sw"><input type="checkbox" data-k="notifyChanges"><i></i></span></label>
+      <label class="row"><span class="t"><div>Rappel avant chaque cours</div><small>Avec la salle, pour ne plus chercher au dernier moment.</small></span>
+        <span style="display:flex;gap:10px;align-items:center"><select data-k="reminderMin"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option></select><span class="sw"><input type="checkbox" data-k="notifyReminders"><i></i></span></span></label>
+      <label class="row"><span class="t"><div>Compte à rebours sur l'icône</div><small>Minutes avant le prochain cours, ou ● pendant un cours.</small></span><span class="sw"><input type="checkbox" data-k="badge"><i></i></span></label>
+    </div>
+  </section>
+
+  <section id="email">
+    <h2>Récap e-mail</h2>
+    <p class="lead">Reçois sur ton adresse perso un récap de la semaine chaque dimanche à 18 h et une alerte quand un cours change. L'envoi passe par un petit script Google qui t'appartient : 3 minutes à installer, une seule fois.</p>
+    <div class="card">
+      <div class="steps">
+        <div class="step"><b>Ouvre Google Apps Script</b><p>Va sur <a href="https://script.google.com/home/projects/create" target="_blank">script.google.com</a> avec le compte Google qui doit recevoir les e-mails, puis crée un nouveau projet.</p></div>
+        <div class="step"><b>Colle ce code à la place du contenu</b><p>Il contient ta clé secrète : lui seul peut t'envoyer des e-mails, et uniquement à toi.</p>
+          <pre id="code"><button class="btn" id="copy">Copier</button><code></code></pre></div>
+        <div class="step"><b>Autorise l'envoi d'e-mails</b><p>Clique sur <kbd>Enregistrer</kbd> (icône disquette), choisis la fonction <b>autoriser</b> dans la liste en haut, puis <kbd>▶ Exécuter</kbd>. Accepte les autorisations de Google (« Paramètres avancés » → « Accéder à … » si Google affiche un avertissement). Tu reçois un premier e-mail de confirmation.</p></div>
+        <div class="step"><b>Déploie-le en application web</b><p><kbd>Déployer</kbd> → <kbd>Nouveau déploiement</kbd> → roue dentée → <b>Application Web</b>. Exécuter en tant que : <b>moi</b> · Accès : <b>Tout le monde</b> (pas « avec un compte Google »). Copie l'URL qui se termine par <span class="mono">/exec</span>.</p></div>
+        <div class="step"><b>Colle l'URL ici</b>
+          <div class="url"><input type="url" id="hook" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false"><button class="btn primary" id="save">Enregistrer</button></div>
+          <div class="actions"><button class="btn" id="test">Envoyer un e-mail de test</button><button class="btn" id="weekly">Recevoir le récap de la semaine</button></div>
+          <div class="status" id="status"></div>
+        </div>
+      </div>
+      <label class="row"><span class="t"><div>Récap de la semaine</div><small>Le dimanche à 18 h, avec les examens mis en avant.</small></span><span class="sw"><input type="checkbox" data-k="emailWeekly"><i></i></span></label>
+      <label class="row"><span class="t"><div>E-mail à chaque changement</div><small>En plus de la notification sur l'ordinateur.</small></span><span class="sw"><input type="checkbox" data-k="emailChanges"><i></i></span></label>
+    </div>
+  </section>
+
+  <section id="apparence">
+    <h2>Apparence</h2>
+    <div class="card">
+      <label class="row"><span class="t"><div>Better PASS activé</div><small>Désactive pour retrouver le site d'origine (la page se transforme en direct).</small></span><span class="sw"><input type="checkbox" data-k="enabled"><i></i></span></label>
+      <label class="row"><span class="t"><div>Mode sombre</div></span><span class="sw"><input type="checkbox" data-k="dark"><i></i></span></label>
+      <label class="row"><span class="t"><div>Animations</div></span><span class="sw"><input type="checkbox" data-k="animations"><i></i></span></label>
+      <label class="row"><span class="t"><div>Connexion SSO express</div><small>Clique sur « SSO » à ta place après 2 secondes.</small></span><span class="sw"><input type="checkbox" data-k="autoSso"><i></i></span></label>
+      <label class="row"><span class="t"><div>Ta promo</div><small>La bonne réponse rend PASS plus agréable. La mauvaise… tu verras.</small></span><select id="promo"><option value="">Pas encore choisi</option><option value="FIP">FIP</option><option value="FISE">FISE</option></select></label>
+    </div>
+  </section>
+
+  <section id="raccourcis">
+    <h2>Raccourcis</h2>
+    <div class="card"><div class="keys">
+      <kbd>⌘ K</kbd><span>Rechercher n'importe quelle page de PASS</span>
+      <kbd>← →</kbd><span>Semaine précédente / suivante dans l'agenda</span>
+      <kbd>T</kbd><span>Revenir à aujourd'hui</span>
+      <kbd>1 2 3 4</kbd><span>Vue jour, semaine, 7 jours, mois</span>
+      <kbd>Échap</kbd><span>Fermer le détail d'un cours</span>
+      <kbd>/</kbd><span>Plan du campus : chercher une salle, un service ou un cours</span>
+      <kbd>L</kbd><span>Plan du campus : me localiser, puis suivre ma position</span>
+    </div></div>
+  </section>
+
+  <div class="privacy"><b>Confidentialité.</b> Better PASS n'a aucun serveur. Ton agenda est lu depuis PASS par ton navigateur et stocké localement dans Firefox. Ta position, si tu l'actives sur le plan, n'est ni enregistrée ni envoyée nulle part. Les e-mails passent par <i>ton</i> script Google, protégé par une clé secrète, et ne sont envoyés qu'à toi.</div>
+</div>
+<script src="options.js"></script>
+</body>
+</html>

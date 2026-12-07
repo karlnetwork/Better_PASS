@@ -1,0 +1,104 @@
+{
+  "manifest_version": 3,
+  "name": "Better PASS",
+  "version": "3.12.3",
+  "description": "PASS (IMT Atlantique) en mieux : agenda instantané, cours en cours, alertes de changement, plan du campus avec ta position, cours avec tes amis, résultats, récap e-mail.",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg",
+    "128": "icons/icon-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{004a781a-cfef-4ea6-8f76-4bbf30bcb7e7}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "*://pass.imt-atlantique.fr/*",
+    "*://hub.imt-atlantique.fr/*",
+    "*://idp.imt-atlantique.fr/*",
+    "https://script.google.com/*",
+    "https://script.googleusercontent.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://pass.imt-atlantique.fr/*"
+      ],
+      "css": [
+        "theme.css",
+        "agenda.css",
+        "troll.css"
+      ],
+      "js": [
+        "content.js",
+        "parse.js",
+        "agenda.js",
+        "features.js",
+        "rak.js",
+        "pals.js",
+        "troll.js"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://hub.imt-atlantique.fr/comp2/*"
+      ],
+      "js": [
+        "hub.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://idp.imt-atlantique.fr/IMT/WAYF*"
+      ],
+      "js": [
+        "wayf.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*.woff2",
+        "campus.json"
+      ],
+      "matches": [
+        "*://pass.imt-atlantique.fr/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_title": "Better PASS",
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "background": {
+    "scripts": [
+      "parse.js",
+      "mail.js",
+      "background.js"
+    ]
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}
